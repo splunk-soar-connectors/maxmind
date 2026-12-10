@@ -46,7 +46,9 @@ def run_test_connectivity(asset: Asset) -> None:
     else:
         logger.progress(f"Successfully able to query the MaxMind DB for the IP: '{ip}'")
 
-    if asset.account_id and asset.license_key:
+    if asset.account_id:
+        if not asset.license_key:
+            raise ActionFailure("Both account ID and license key are required to test MaxMind web-service connectivity")
         service, base_url = web_service_base_url(asset.web_service)
         try:
             response = requests.get(
@@ -54,10 +56,17 @@ def run_test_connectivity(asset: Asset) -> None:
                 auth=(asset.account_id, asset.license_key),
                 headers={"Accept": "application/json"},
                 timeout=DEFAULT_TIMEOUT,
+                allow_redirects=False,
             )
         except requests.RequestException as exc:
             raise ActionFailure(f"Unable to connect to the MaxMind {service} web service: {exc}") from exc
-        if not response.ok:
+        if response.status_code in (401, 403):
             raise ActionFailure(f"MaxMind {service} web-service authentication failed with status code: {response.status_code}")
+        if response.status_code == 429:
+            raise ActionFailure(f"MaxMind {service} web service rate limit or quota exceeded (status code: {response.status_code})")
+        if 500 <= response.status_code < 600:
+            raise ActionFailure(f"MaxMind {service} web service is unavailable (status code: {response.status_code})")
+        if response.status_code != 200:
+            raise ActionFailure(f"MaxMind {service} web-service check returned unexpected status code: {response.status_code}")
 
     logger.progress("Test Connectivity Passed")
