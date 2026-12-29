@@ -30,7 +30,6 @@ from phantom.base_connector import BaseConnector
 
 from maxmind_consts import *
 
-
 MMDB_DIR = os.path.abspath(os.path.dirname(__file__))
 MMDB_FILE_PATH = os.path.join(MMDB_DIR, MMDB_FILE)
 
