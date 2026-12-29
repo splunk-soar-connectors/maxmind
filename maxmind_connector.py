@@ -71,14 +71,19 @@ class MaxmindConnector(BaseConnector):
         try:
             ipaddress.ip_address(self._ip_address)
         except:
-            return self.set_status(phantom.APP_ERROR, "Please provide a valid IP Address in the configuration parameters")
+            return self.set_status(
+                phantom.APP_ERROR,
+                "Please provide a valid IP Address in the configuration parameters",
+            )
 
         # Load the country db
         try:
             self.reader = geoip2.database.Reader(MMDB_FILE_PATH)
         except Exception as e:
             self.save_progress(MAXMIND_MSG_DB_LOAD_FAILED, db_file=MMDB_FILE_PATH)
-            return self.set_status(phantom.APP_ERROR, MAXMIND_MSG_DB_LOAD_FAILED, e, db_file=MMDB_FILE_PATH)
+            return self.set_status(
+                phantom.APP_ERROR, MAXMIND_MSG_DB_LOAD_FAILED, e, db_file=MMDB_FILE_PATH
+            )
 
         self.save_progress(MAXMIND_MSG_DB_LOADED)
         return phantom.APP_SUCCESS
@@ -103,7 +108,9 @@ class MaxmindConnector(BaseConnector):
         if not self._license_key:
             return message
 
-        return message.replace(self._license_key, "<redacted>").replace(quote_plus(self._license_key), "<redacted>")
+        return message.replace(self._license_key, "<redacted>").replace(
+            quote_plus(self._license_key), "<redacted>"
+        )
 
     def _handle_test_connectivity(self, param):
         # Create a ActionResult object to store the result
@@ -144,7 +151,7 @@ class MaxmindConnector(BaseConnector):
             # Found the IP
             action_result.set_status(phantom.APP_SUCCESS)
 
-            checkattr = lambda x, y: (hasattr(x, y) and (getattr(x, y) is not None))
+            checkattr = lambda x, y: hasattr(x, y) and (getattr(x, y) is not None)
 
             # Now parse the result to normalize into the result
             if checkattr(city_details, "city") and checkattr(city_details.city, "name"):
@@ -187,7 +194,9 @@ class MaxmindConnector(BaseConnector):
                 if checkattr(city_details.traits, "autonomous_system_number"):
                     curr_data[MAXMIND_JSON_AS_NUMBER] = city_details.traits.autonomous_system_number
                 if checkattr(city_details.traits, "autonomous_system_organization"):
-                    curr_data[MAXMIND_JSON_AS_ORG] = city_details.traits.autonomous_system_organization
+                    curr_data[MAXMIND_JSON_AS_ORG] = (
+                        city_details.traits.autonomous_system_organization
+                    )
                 if checkattr(city_details.traits, "domain"):
                     curr_data[MAXMIND_JSON_DOMAIN] = city_details.traits.domain
 
@@ -197,7 +206,9 @@ class MaxmindConnector(BaseConnector):
 
     def _handle_on_poll(self, param):
         if not self._license_key:
-            return self.set_status(phantom.APP_ERROR, "License key is required to fetch MaxMind database.")
+            return self.set_status(
+                phantom.APP_ERROR, "License key is required to fetch MaxMind database."
+            )
 
         try:
             if not self._should_download_new_db():
@@ -226,7 +237,9 @@ class MaxmindConnector(BaseConnector):
         utc_now = datetime.utcnow()
         container = {"name": "maxmind_ingestion_{}".format(utc_now.strftime("%Y-%m-%dT%H:%M:%SZ"))}
         ret_val, message, cid = self.save_container(container)
-        self.debug_print(f"save_container (with artifacts) returns, value: {ret_val}, reason: {message}, id: {cid}")
+        self.debug_print(
+            f"save_container (with artifacts) returns, value: {ret_val}, reason: {message}, id: {cid}"
+        )
         return self.set_status(ret_val, message, cid)
 
     def _should_download_new_db(self):
@@ -240,7 +253,9 @@ class MaxmindConnector(BaseConnector):
 
         r = requests.head(db_url, timeout=DEFAULT_REQUEST_TIMEOUT)
         if r.status_code != 200:
-            raise Exception(f"Failed to check if the database is up-to-date. Status code: {r.status_code}. Error: {r.content}")
+            raise Exception(
+                f"Failed to check if the database is up-to-date. Status code: {r.status_code}. Error: {r.content}"
+            )
 
         headers = r.headers
         last_modified_timestamp = headers["last-modified"]
@@ -277,7 +292,9 @@ class MaxmindConnector(BaseConnector):
 
         r = requests.get(url, stream=True, timeout=DEFAULT_REQUEST_TIMEOUT)
         if r.status_code != 200:
-            raise Exception(f"Failed to download database. Status Code: {r.status_code}. Error: {r.content}")
+            raise Exception(
+                f"Failed to download database. Status Code: {r.status_code}. Error: {r.content}"
+            )
 
         headers = r.headers
         cached_last_modified_time = headers["last-modified"]
@@ -349,7 +366,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -383,7 +402,10 @@ if __name__ == "__main__":
 
             print("Logging into Platform to get the session id")
             r2 = requests.post(  # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
-                BaseConnector._get_phantom_base_url() + "login", verify=verify, data=data, headers=headers
+                BaseConnector._get_phantom_base_url() + "login",
+                verify=verify,
+                data=data,
+                headers=headers,
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
