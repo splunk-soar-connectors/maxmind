@@ -10,8 +10,8 @@
         }
     ],
     "main_module": "maxmind_connector.py",
-    "app_version": "2.5.1",
-    "utctime_updated": "2026-12-31T04:23:43.239827Z",
+    "app_version": "2.5.2",
+    "utctime_updated": "2026-12-31T05:46:22.270571Z",
     "package_name": "phantom_maxmind",
     "product_name": "GeoIP2",
     "product_vendor": "MaxMind",
