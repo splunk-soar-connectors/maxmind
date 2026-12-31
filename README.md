@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 2.5.1 <br>
 Product Vendor: MaxMind <br>
 Product Name: GeoIP2 <br>
-Minimum Product Version: 6.2.1
+Minimum Product Version: 7.0.0
 
 This app provides IP geolocation with the included MaxMind database
 
