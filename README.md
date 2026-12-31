@@ -1,7 +1,7 @@
 # MaxMind
 
 Publisher: Splunk <br>
-Connector Version: 2.5.0 <br>
+Connector Version: 2.5.1 <br>
 Product Vendor: MaxMind <br>
 Product Name: GeoIP2 <br>
 Minimum Product Version: 6.2.1
