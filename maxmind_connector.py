@@ -1,4 +1,4 @@
-# File: maxmind_connector.py
+# This source file is maxmind_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
