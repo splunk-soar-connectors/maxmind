@@ -69,7 +69,7 @@ class MaxmindConnector(BaseConnector):
 
         try:
             ipaddress.ip_address(self._ip_address)
-        except:
+        except BaseException:
             return self.set_status(
                 phantom.APP_ERROR,
                 "Please provide a valid IP Address in the configuration parameters",
@@ -118,7 +118,7 @@ class MaxmindConnector(BaseConnector):
 
         try:
             _ = self.reader.city(self._ip_address)
-        except:
+        except BaseException:
             self.save_progress(consts.MAXMIND_SUCCESS_MSG_IP_NOT_FOUND, ip=self._ip_address)
             self.debug_print(consts.MAXMIND_SUCCESS_MSG_IP_NOT_FOUND.format(ip=self._ip_address))
             self.save_progress("Test Connectivity Passed")
@@ -142,7 +142,7 @@ class MaxmindConnector(BaseConnector):
 
             try:
                 city_details = self.reader.city(ip)
-            except:
+            except BaseException:
                 self.save_progress(consts.MAXMIND_MSG_IP_NOT_FOUND, ip=ip)
                 action_result.set_status(
                     phantom.APP_SUCCESS, consts.MAXMIND_ERR_IP_NOT_FOUND, ip=ip
